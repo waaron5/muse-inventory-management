@@ -8,7 +8,7 @@ import { appLinks } from "./links";
 import { DATES, registerReads } from "./reads";
 
 /**
- * What every AI app is told when it connects: Muse's words (CONTEXT.md), to
+ * What every AI app is told when it connects: Muse's words (GLOSSARY.md), to
  * ask rather than guess, and that some things stay in the app (ADR 0017).
  */
 export const INSTRUCTIONS = `Muse Inventory is Muse's record of what it owns, where it is, and which Events it goes to. You act as the person who connected you: you see what they can see.

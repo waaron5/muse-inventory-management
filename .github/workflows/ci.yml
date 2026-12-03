@@ -2,9 +2,12 @@ name: CI
 
 # Runner minutes are capped and rounded up per job, and each job pays about two
 # minutes of setup, so CI runs as two jobs, and only on pull requests: main only ever takes a branch
-# that already passed.
+# that already passed. A pull request that only changes docs or markdown runs nothing.
 on:
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -54,7 +57,9 @@ jobs:
         env:
           DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # Desktop light only, to keep a pull request's wait near 6 minutes. The phone and
+      # dark projects run locally (`pnpm test:e2e`) before every pull request.
+      - run: pnpm test:e2e --project=desktop
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

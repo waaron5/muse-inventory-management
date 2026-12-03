@@ -22,7 +22,7 @@ Inventory and event planning for [Muse Event Management](https://museem.com), a 
 - Vitest against an in-process Postgres (PGlite) built from the real migrations, and Playwright end to end.
 - Deployed on Vercel, with the database and functions in the same region ([ADR 0006](docs/adr/0006-oregon-co-location-and-always-warm.md)).
 
-The decisions behind it are in [`docs/adr`](docs/adr), and its language in [`CONTEXT.md`](CONTEXT.md).
+The decisions behind it are in [`docs/adr`](docs/adr), and its language in [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Running it locally
 

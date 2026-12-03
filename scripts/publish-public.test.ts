@@ -55,7 +55,7 @@ describe("leaks", () => {
 
   it("finds nothing once a file is sanitized", () => {
     const text = sanitize(`Acme Corp at Riverdale, [#3](${privateRepo}/issues/3)`, names);
-    expect(leaks("CONTEXT.md", text, names)).toEqual([]);
+    expect(leaks("GLOSSARY.md", text, names)).toEqual([]);
   });
 });
 

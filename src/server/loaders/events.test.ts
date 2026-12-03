@@ -333,7 +333,7 @@ describe("loadEventsScreen", () => {
         name: "Jacket",
         startingStock: { locationId: warehouse.id, count: 10 },
       });
-      const plan = (name: string) => createEvent(db, actor, { name, client: { name: "Acme" }, startsOn: "2026-11-10" });
+      const plan = (name: string) => createEvent(db, actor, { name, client: { name: "Acme" }, startsOn: "2099-11-10" });
       const gala = await plan("Gala");
       await reserve(db, actor, { eventId: gala.id, itemId: chairs.id, count: 4 });
       await addBorrowedItem(db, actor, { eventId: gala.id, name: "Arch", lender: "Venue", count: 1 });

@@ -63,7 +63,7 @@ It can also make at most 300 changes an hour. Looking things up is not limited.
 
 ## For the maintainer
 
-The decisions are in [ADR 0017](adr/0017-ai-connections-act-as-the-person.md), and the term in [`CONTEXT.md`](../CONTEXT.md).
+The decisions are in [ADR 0017](adr/0017-ai-connections-act-as-the-person.md), and the term in [`GLOSSARY.md`](../GLOSSARY.md).
 
 ### How it fits together
 
