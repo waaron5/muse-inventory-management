@@ -42,6 +42,14 @@ describe("the database boundary", () => {
     expect(rules).toContain("no-restricted-imports");
   });
 
+  it("fails the Shows source if it reaches for the database (ADR 0018)", async () => {
+    const rules = await lintRules(
+      "src/server/shows/sneaky.ts",
+      `import { db } from "@/db";\nexport const x = db;\n`,
+    );
+    expect(rules).toContain("no-restricted-imports");
+  });
+
   it("passes a command that writes", async () => {
     const rules = await lintRules(
       "src/server/commands/fine.ts",

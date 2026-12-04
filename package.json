@@ -16,6 +16,7 @@
     "publish:public": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/publish-public.ts"
   },
   "dependencies": {
+    "@azure/identity": "^4.14.1",
     "@better-auth/cimd": "1.7.18",
     "@better-auth/drizzle-adapter": "1.7.18",
     "@better-auth/mcp": "1.7.18",
@@ -25,6 +26,7 @@
     "@sentry/nextjs": "11.8.0",
     "@vercel/blob": "^2.8.2",
     "@vercel/functions": "^3.10.1",
+    "@vercel/oidc": "4.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "better-auth": "^1.7.18",
     "class-variance-authority": "^0.7.1",

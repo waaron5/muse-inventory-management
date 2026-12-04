@@ -53,6 +53,18 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // Shows are read from Microsoft and never stored, so the database can
+  // sleep (ADR 0006, ADR 0018).
+  {
+    files: ["src/server/shows/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: databaseModules, message: "Shows never touch the database (ADR 0018)." }] },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

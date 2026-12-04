@@ -126,3 +126,14 @@ export const reasonLabel = {
   recount: "Recount",
   "given-away": "Given away",
 } as const;
+
+/** How long ago something was, to follow "Updated": "just now", "4 min ago", "2 hr ago", "3 days ago". */
+export function formatAgo(at: string | Date, now = new Date()) {
+  const minutes = Math.floor((now.getTime() - new Date(at).getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hr ago`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? "1 day ago" : `${days} days ago`;
+}

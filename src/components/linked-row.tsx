@@ -9,9 +9,21 @@ import { cn } from "@/lib/utils";
  * The link stays the way in for keyboards and screen readers; this only widens
  * where a mouse can click. Not a link stretched over the row: Safari before
  * 2026 can't position within a `<tr>`, so every row's link covered the whole
- * page, filters included, and the last row's won.
+ * page, filters included, and the last row's won. With `newTab`, the row opens
+ * `href` in a new tab, as its name's `target="_blank"` link does: a Show in
+ * Microsoft Lists.
  */
-export function LinkedRow({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+export function LinkedRow({
+  href,
+  newTab = false,
+  className,
+  children,
+}: {
+  href: string;
+  newTab?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
   function open(event: MouseEvent<HTMLTableRowElement>) {
     const target = event.target as Element;
@@ -20,7 +32,7 @@ export function LinkedRow({ href, className, children }: { href: string; classNa
     if (!event.currentTarget.contains(target) || target.closest("a, button, input, label, [role='button']")) return;
     // Selecting a name to copy it isn't opening the row.
     if (window.getSelection()?.toString()) return;
-    if (event.metaKey || event.ctrlKey) window.open(href, "_blank");
+    if (newTab || event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener");
     else router.push(href);
   }
   return (

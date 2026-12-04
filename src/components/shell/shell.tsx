@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { isDemo } from "@/lib/demo";
+import { showsOn } from "@/lib/shows";
 import { SearchButton } from "../global-search";
 import { Account } from "./account";
 import { Flash } from "./flash";
@@ -20,7 +21,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mb-4 flex h-11 items-center lg:mb-5 lg:px-3">
           <Link href="/events" aria-label="Muse, go to Events" className="logo w-[52px] lg:w-[92px]" />
         </div>
-        <SideNav />
+        <SideNav shows={showsOn()} />
         <div className="mt-auto w-full">
           <Suspense fallback={<AccountPlaceholder />}>
             <Account />
@@ -42,7 +43,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Account compact />
             </Suspense>
           </div>
-          <TopNav />
+          <TopNav shows={showsOn()} />
         </header>
 
         {/* Content spans the space beside the sidebar, with small margins.

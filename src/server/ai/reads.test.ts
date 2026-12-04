@@ -19,6 +19,7 @@ import { loadEventScreen } from "../loaders/event";
 import { loadEventsScreen } from "../loaders/events";
 import { loadItemScreen } from "../loaders/item";
 import { loadLocationsScreen } from "../loaders/locations";
+import { madeUpShows } from "../shows/made-up";
 import { mcpServer } from "./mcp-server";
 import { DATES } from "./reads";
 
@@ -210,5 +211,15 @@ describe("an AI Connection's reads", () => {
 
     expect((await call("locations")).locations).toEqual(locations.map((l) => ({ id: l.id, name: l.name, stock: l.holds })));
     expect(await call("categories")).toEqual({ categories, link: `${APP}/settings#categories` });
+  });
+
+  // ADR 0018: Shows stay out of AI Connections, though global search lists them.
+  it("search: finds no Shows", async () => {
+    const show = madeUpShows[0];
+    for (const query of [show.name, show.client!]) {
+      const found = await call("search", { query });
+      expect(Object.keys(found).sort()).toEqual(["clients", "events", "gifts", "inventoryItems"]);
+      expect(Object.values(found).flatMap((kind) => (kind as { found: unknown[] }).found)).toEqual([]);
+    }
   });
 });

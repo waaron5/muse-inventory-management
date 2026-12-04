@@ -16,6 +16,7 @@ import {
 import { formatDays } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SearchResults } from "@/server/loaders";
+import type { Show } from "@/server/shows";
 import { floating } from "./menu";
 import { SearchInput } from "./search-field";
 import { Sheet } from "./sheet";
@@ -24,7 +25,7 @@ import { EventThumb, ItemThumb } from "./thumb";
 const placeholder = "Search";
 
 /**
- * One search across Events, Inventory and Gifts, at the right of every page's
+ * One search across Events, Shows, Inventory and Gifts, at the right of every page's
  * TopRow from 800px. `/` or ⌘K focuses it, though nothing on screen says so.
  */
 export function GlobalSearch() {
@@ -109,13 +110,18 @@ function SheetSearch({ onDone }: { onDone: () => void }) {
 
 const groups = [
   { key: "events", label: "Events" },
+  { key: "shows", label: "Shows" },
   { key: "inventory", label: "Inventory" },
   { key: "gifts", label: "Gifts" },
 ] as const;
 
-type Option = { id: string; href: string; thumb: ReactNode; name: string; detail: string | null };
+// What /api/search answers: the database's finds, and Shows beside them.
+type GlobalSearchResults = SearchResults & { shows: Show[] };
 
-function optionsOf(results: SearchResults): Record<(typeof groups)[number]["key"], Option[]> {
+// A Show opens in Microsoft Lists, where it's edited, in a tab of its own (ADR 0018).
+type Option = { id: string; href: string; newTab?: boolean; thumb: ReactNode; name: string; detail: string | null };
+
+function optionsOf(results: GlobalSearchResults): Record<(typeof groups)[number]["key"], Option[]> {
   const item = (path: string) => (i: SearchResults["inventory"][number]): Option => ({
     id: i.id,
     href: `${path}/${i.id}`,
@@ -131,6 +137,14 @@ function optionsOf(results: SearchResults): Record<(typeof groups)[number]["key"
       name: e.name,
       detail: [e.clientName, formatDays(e.startsOn, e.endsOn), e.cancelled && "Cancelled"].filter(Boolean).join(" · "),
     })),
+    shows: results.shows.map((s) => ({
+      id: s.id,
+      href: s.url,
+      newTab: true,
+      thumb: <EventThumb />,
+      name: s.name,
+      detail: [s.client, formatDays(s.startsOn, s.endsOn)].filter(Boolean).join(" · "),
+    })),
     inventory: results.inventory.map(item("/inventory")),
     gifts: results.gifts.map(item("/gifts")),
   };
@@ -144,7 +158,7 @@ function useSearch(onDone: () => void) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
-  const [answer, setAnswer] = useState<{ term: string; results: SearchResults } | null>(null);
+  const [answer, setAnswer] = useState<{ term: string; results: GlobalSearchResults } | null>(null);
   const [active, setActive] = useState(0);
   const term = query.trim();
 
@@ -196,8 +210,10 @@ function useSearch(onDone: () => void) {
         if (choices.length) setActive((i) => (i + (e.key === "ArrowDown" ? 1 : choices.length - 1)) % choices.length);
       } else if (e.key === "Enter") {
         e.preventDefault();
-        if (!current || !choices[active]) return;
-        router.push(choices[active].href);
+        const choice = current && choices[active];
+        if (!choice) return;
+        if (choice.newTab) window.open(choice.href, "_blank", "noopener,noreferrer");
+        else router.push(choice.href);
         pick();
       } else if (e.key === "Escape") {
         onDone();
@@ -229,6 +245,7 @@ function Results({ search }: { search: Search }) {
                   key={option.id}
                   id={optionId(i)}
                   href={option.href}
+                  {...(option.newTab && { target: "_blank", rel: "noopener noreferrer" })}
                   role="option"
                   aria-selected={i === active}
                   onMouseEnter={() => setActive(i)}

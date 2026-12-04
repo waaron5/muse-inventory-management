@@ -59,3 +59,47 @@ test("⌘K focuses search on desktop", async ({ page }) => {
 
   await pressShortcut(page, "ControlOrMeta+k");
 });
+
+// Locally and in previews, Shows are the made-up ones (ADR 0018).
+test("finds a Show between Events and Inventory, opening it in Microsoft Lists in a new tab", async ({ page, context }) => {
+  const tag = randomUUID().slice(0, 8);
+  const db = new Client({ connectionString: e2eDatabaseURL });
+  await db.connect();
+  try {
+    const client = randomUUID();
+    await db.query(`insert into client (id, name) values ($1, $2)`, [client, `Client ${tag}`]);
+    await db.query(`insert into event (id, name, client_id, starts_on) values ($1, $2, $3, '2030-06-10')`, [randomUUID(), `Birchline ${tag}`, client]);
+    await db.query(`insert into item (id, kind, name) values ($1, 'inventory', $2)`, [randomUUID(), `Birchline banner ${tag}`]);
+  } finally {
+    await db.end();
+  }
+  const show = { name: "Birchline Desert Retreat", url: "https://example.sharepoint.com/sites/Shows/Lists/Shows/DispForm.aspx?ID=2" };
+  await context.route("https://example.sharepoint.com/**", (route) => route.fulfill({ body: "Microsoft Lists" }));
+  await signInAsNewPerson(page, "Shows Searcher");
+  await page.goto("/events");
+
+  // With the mouse.
+  let field = await openSearch(page);
+  await field.fill("birchline");
+  const results = page.getByRole("listbox", { name: "Results" });
+  await expect(results.getByRole("option", { name: `Birchline banner ${tag}` })).toBeVisible();
+  const groups = results.getByRole("group");
+  await expect(groups).toHaveCount(3);
+  for (const [i, name] of ["Events", "Shows", "Inventory"].entries()) await expect(groups.nth(i)).toHaveAccessibleName(name);
+  const option = groups.nth(1).getByRole("option", { name: show.name });
+  await expect(option).toContainText("Birchline · Jan 19, 2027 – Jan 22, 2027");
+  await expect(option).toHaveAttribute("target", "_blank");
+  const clicked = page.waitForEvent("popup");
+  await option.click();
+  expect((await clicked).url()).toBe(show.url);
+  await expect(page).toHaveURL("/events");
+
+  // With the keyboard, by its City.
+  field = await openSearch(page);
+  await field.fill("scottsdale");
+  await expect(page.getByRole("listbox", { name: "Results" }).getByRole("option")).toHaveText([new RegExp(show.name)]);
+  const entered = page.waitForEvent("popup");
+  await field.press("Enter");
+  expect((await entered).url()).toBe(show.url);
+  await expect(page).toHaveURL("/events");
+});

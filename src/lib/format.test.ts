@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDayHeading, formatMonth, formatOn, formatPrice, formatRowDays, formatShortDays, formatTime } from "./format";
+import { formatAgo, formatDayHeading, formatMonth, formatOn, formatPrice, formatRowDays, formatShortDays, formatTime } from "./format";
 
 describe("formatPrice", () => {
   it("leaves off the cents when there are none", () => {
@@ -70,5 +70,21 @@ describe("formatOn", () => {
     expect(formatOn(new Date("2026-11-06T15:00:00Z"), now)).toBe("today");
     expect(formatOn(new Date("2026-11-06T05:00:00Z"), now)).toBe("yesterday");
     expect(formatOn(new Date("2026-10-02T18:00:00Z"), now)).toBe("Oct 2, 2026");
+  });
+});
+
+describe("formatAgo", () => {
+  const now = new Date("2026-12-03T18:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
+
+  it("says how long ago, in minutes, then hours, then days", () => {
+    expect(formatAgo(ago(20_000), now)).toBe("just now");
+    expect(formatAgo(ago(60_000), now)).toBe("1 min ago");
+    expect(formatAgo(ago(4 * 60_000 + 50_000), now)).toBe("4 min ago");
+    expect(formatAgo(ago(59 * 60_000), now)).toBe("59 min ago");
+    expect(formatAgo(ago(60 * 60_000), now)).toBe("1 hr ago");
+    expect(formatAgo(ago(23 * 3_600_000), now)).toBe("23 hr ago");
+    expect(formatAgo(ago(24 * 3_600_000), now)).toBe("1 day ago");
+    expect(formatAgo(ago(3 * 86_400_000), now)).toBe("3 days ago");
   });
 });
